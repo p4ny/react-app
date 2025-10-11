@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
 
-import data from '../app/data';
+import axios from 'axios';
 import Product from './Product';
 import AddForm from './Product/AddForm';
 
 let currentProductId = 9;
 
 export default function Home() {
-  const [products, setProducts] = useState(data);
+  const [products, setProducts] = useState([]);
 
+
+  async function getProducts() {
+  const products = await axios.get(
+    'https://68e9fa0bf1eeb3f856e5990b.mockapi.io/data'
+  );
+  setProducts(products.data);
+}
+
+getProducts();
 
   function addProduct(product) {
   const newProduct = { id: ++currentProductId, ...product };
@@ -17,15 +26,19 @@ export default function Home() {
 
 
 
-  return (
-    <div>
+   return (
+    <>
       <h1>New Products</h1>
-      <ul className="Home__products">
-        {products.map((product) => (
-          <Product key={product.id} item={product} />
-        ))}
-      </ul>
+      {products.length > 0 ? (
+        <ul className="Home__products">
+          {products.map((product) => (
+            <Product key={product.id} item={product} />
+          ))}
+        </ul>
+      ) : (
+        <div>Loading products....</div>
+      )}
       <AddForm addProduct={addProduct} />
-    </div>
+    </>
   );
 }
